@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Game Simulation</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1e1e2f, #3a3a5a);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background: #2c2c3e;
+    padding: 20px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 10px;
+}
+
+.btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    background: #4CAF50;
+    border: none;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.btn:hover {
+    background: #45a049;
+}
+
+.hide {
+    display: none;
+}
+
+#timer {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+#progress {
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Start Screen -->
+    <div id="start-screen">
+        <h1>Quiz Game</h1>
+        <p>Test your knowledge!</p>
+        <button class="btn" onclick="startQuiz()">Start</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="hide">
+        <div id="progress"></div>
+        <div id="timer">Time: 10</div>
+        <h2 id="question">Question</h2>
+        <div id="answers"></div>
+        <button id="next-btn" class="btn hide">Next</button>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="hide">
+        <h1>Result</h1>
+        <p id="score-text"></p>
+        <button class="btn" onclick="startQuiz()">Restart</button>
+    </div>
+
+</div>
+
+<script>
+const questions = [
+    {
+        question: "What does HTML stand for?",
+        answers: [
+            {text: "Hyper Text Markup Language", correct: true},
+            {text: "High Tech Language", correct: false},
+            {text: "Hyperlinks Text Machine", correct: false},
+            {text: "None of the above", correct: false}
+        ]
+    },
+    {
+        question: "Which one is a programming language?",
+        answers: [
+            {text: "HTML", correct: false},
+            {text: "CSS", correct: false},
+            {text: "JavaScript", correct: true},
+            {text: "Photoshop", correct: false}
+        ]
+    },
+    {
+        question: "Which is used for styling?",
+        answers: [
+            {text: "HTML", correct: false},
+            {text: "CSS", correct: true},
+            {text: "Python", correct: false},
+            {text: "C++", correct: false}
+        ]
+    }
+];
+
+let currentIndex = 0;
+let score = 0;
+let timer;
+let timeLeft = 10;
+
+const startScreen = document.getElementById("start-screen");
+const quizScreen = document.getElementById("quiz-screen");
+const resultScreen = document.getElementById("result-screen");
+
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+const nextBtn = document.getElementById("next-btn");
+const timerEl = document.getElementById("timer");
+const progressEl = document.getElementById("progress");
+const scoreText = document.getElementById("score-text");
+
+function startQuiz() {
+    currentIndex = 0;
+    score = 0;
+    startScreen.classList.add("hide");
+    resultScreen.classList.add("hide");
+    quizScreen.classList.remove("hide");
+    loadQuestion();
+}
+
+function loadQuestion() {
+    resetState();
+    startTimer();
+
+    let q = questions[currentIndex];
+    questionEl.innerText = q.question;
+    progressEl.innerText = `Question ${currentIndex + 1} of ${questions.length}`;
+
+    q.answers.forEach(answer => {
+        let btn = document.createElement("button");
+        btn.innerText = answer.text;
+        btn.classList.add("btn");
+        if (answer.correct) btn.dataset.correct = true;
+
+        btn.onclick = selectAnswer;
+        answersEl.appendChild(btn);
+    });
+}
+
+function resetState() {
+    nextBtn.classList.add("hide");
+    answersEl.innerHTML = "";
+    clearInterval(timer);
+    timeLeft = 10;
+    timerEl.innerText = "Time: " + timeLeft;
+}
+
+function startTimer() {
+    timer = setInterval(() => {
+        timeLeft--;
+        timerEl.innerText = "Time: " + timeLeft;
+
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            showCorrectAnswers();
+            nextBtn.classList.remove("hide");
+        }
+    }, 1000);
+}
+
+function selectAnswer(e) {
+    clearInterval(timer);
+    let selected = e.target;
+    let correct = selected.dataset.correct === "true";
+
+    if (correct) {
+        score++;
+        selected.style.background = "green";
+    } else {
+        selected.style.background = "red";
+    }
+
+    showCorrectAnswers();
+    nextBtn.classList.remove("hide");
+}
+
+function showCorrectAnswers() {
+    Array.from(answersEl.children).forEach(btn => {
+        if (btn.dataset.correct === "true") {
+            btn.style.background = "green";
+        }
+        btn.disabled = true;
+    });
+}
+
+nextBtn.onclick = () => {
+    currentIndex++;
+    if (currentIndex < questions.length) {
+        loadQuestion();
+    } else {
+        showResult();
+    }
+};
+
+function showResult() {
+    quizScreen.classList.add("hide");
+    resultScreen.classList.remove("hide");
+    scoreText.innerText = `You scored ${score} out of ${questions.length}`;
+}
+</script>
+
+</body>
+</html>
